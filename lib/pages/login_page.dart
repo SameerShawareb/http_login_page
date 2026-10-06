@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:http_login_page/model/login_model.dart';
+import 'package:http_login_page/pages/home_page.dart';
 import 'package:http_login_page/pages/register_page.dart';
 import '../ProgressHUD.dart';
 import '../services/auth_service.dart';
+import '../services/preferences_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -14,7 +16,9 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final scaffoldKey = GlobalKey<ScaffoldState>();
   GlobalKey<FormState> globalFormKey = GlobalKey<FormState>();
+  final emailController = TextEditingController();
   bool hidePassword = true;
+  bool rememberEmail = false;
   late LoginRequestModel requestModel;
   bool isApiCallProcess = false;
 
@@ -22,6 +26,22 @@ class _LoginPageState extends State<LoginPage> {
   void initState() {
     super.initState();
     requestModel = LoginRequestModel(email: '', password: '');
+    _loadSavedEmail();
+  }
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadSavedEmail() async {
+    final savedEmail = await PreferencesService().readEmail();
+    if (!mounted || savedEmail == null) return;
+    setState(() {
+      emailController.text = savedEmail;
+      rememberEmail = true;
+    });
   }
 
   @override
@@ -42,11 +62,23 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) return;
     setState(() => isApiCallProcess = false);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(result.success ? 'Login Successful' : result.message),
-      ),
-    );
+    if (result.success) {
+      final preferences = PreferencesService();
+      if (rememberEmail) {
+        await preferences.saveEmail(requestModel.email.trim());
+      } else {
+        await preferences.clearEmail();
+      }
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomePage()),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result.message)),
+      );
+    }
   }
 
   Widget _uiSetup(BuildContext context) {
@@ -86,8 +118,8 @@ class _LoginPageState extends State<LoginPage> {
                           style: Theme.of(context).textTheme.displayMedium,
                         ),
                         const SizedBox(height: 20),
-
                         TextFormField(
+                          controller: emailController,
                           keyboardType: TextInputType.emailAddress,
                           onSaved: (input) => requestModel.email = input!,
                           validator: (input) => !input!.contains('@')
@@ -114,7 +146,6 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ),
                         const SizedBox(height: 20),
-
                         TextFormField(
                           keyboardType: TextInputType.text,
                           onSaved: (input) => requestModel.password = input!,
@@ -156,8 +187,18 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 20),
-
+                        const SizedBox(height: 10),
+                        CheckboxListTile(
+                          value: rememberEmail,
+                          onChanged: (value) =>
+                              setState(() => rememberEmail = value ?? false),
+                          title: const Text('Remember my email'),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          activeColor: Theme.of(context).colorScheme.secondary,
+                        ),
+                        const SizedBox(height: 10),
                         ElevatedButton(
                           onPressed: _login,
                           style: ElevatedButton.styleFrom(
@@ -171,7 +212,6 @@ class _LoginPageState extends State<LoginPage> {
                           child: const Text("Login"),
                         ),
                         const SizedBox(height: 10),
-
                         TextButton(
                           onPressed: () {
                             Navigator.push(

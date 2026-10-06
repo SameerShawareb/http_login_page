@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'token_storage.dart';
 
 class AuthResult {
   final bool success;
@@ -8,8 +9,11 @@ class AuthResult {
 
 class AuthService {
   final FirebaseAuth _auth;
+  final TokenStorage _tokens;
 
-  AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
+  AuthService({FirebaseAuth? auth, TokenStorage? tokens})
+      : _auth = auth ?? FirebaseAuth.instance,
+        _tokens = tokens ?? TokenStorage();
 
   Future<AuthResult> register(String email, String password) async {
     try {
@@ -17,6 +21,7 @@ class AuthService {
         email: email.trim(),
         password: password.trim(),
       );
+      await _auth.signOut();
       return AuthResult(success: true);
     } on FirebaseAuthException catch (e) {
       return AuthResult(success: false, message: _message(e.code));
@@ -25,14 +30,23 @@ class AuthService {
 
   Future<AuthResult> login(String email, String password) async {
     try {
-      await _auth.signInWithEmailAndPassword(
+      final credential = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password.trim(),
       );
+      final token = await credential.user?.getIdToken();
+      if (token != null) {
+        await _tokens.save(token);
+      }
       return AuthResult(success: true);
     } on FirebaseAuthException catch (e) {
       return AuthResult(success: false, message: _message(e.code));
     }
+  }
+
+  Future<void> logout() async {
+    await _auth.signOut();
+    await _tokens.clear();
   }
 
   String _message(String code) {

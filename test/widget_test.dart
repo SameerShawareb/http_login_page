@@ -3,10 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_login_page/pages/login_page.dart';
 import 'package:http_login_page/pages/register_page.dart';
 import 'package:http_login_page/ProgressHUD.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Widget wrap(Widget child) => MaterialApp(home: child);
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   group('LoginPage', () {
     testWidgets('shows two fields and a login button', (tester) async {
       await tester.pumpWidget(wrap(const LoginPage()));
@@ -63,6 +68,40 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(RegisterPage), findsOneWidget);
+    });
+
+    testWidgets('remember email checkbox is unchecked by default',
+            (tester) async {
+          await tester.pumpWidget(wrap(const LoginPage()));
+          await tester.pumpAndSettle();
+
+          final checkbox =
+          tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
+          expect(find.text('Remember my email'), findsOneWidget);
+          expect(checkbox.value, isFalse);
+        });
+
+    testWidgets('checkbox can be toggled', (tester) async {
+      await tester.pumpWidget(wrap(const LoginPage()));
+      await tester.pumpAndSettle();
+
+      final tile = find.byType(CheckboxListTile);
+      await tester.ensureVisible(tile);
+      await tester.tap(tile);
+      await tester.pump();
+
+      expect(tester.widget<CheckboxListTile>(tile).value, isTrue);
+    });
+
+    testWidgets('prefills the saved email and checks the box', (tester) async {
+      SharedPreferences.setMockInitialValues({'saved_email': 'a@b.com'});
+      await tester.pumpWidget(wrap(const LoginPage()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('a@b.com'), findsOneWidget);
+      final checkbox =
+      tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
+      expect(checkbox.value, isTrue);
     });
   });
 
