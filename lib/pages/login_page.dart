@@ -188,15 +188,19 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        CheckboxListTile(
-                          value: rememberEmail,
-                          onChanged: (value) =>
-                              setState(() => rememberEmail = value ?? false),
-                          title: const Text('Remember my email'),
-                          controlAffinity: ListTileControlAffinity.leading,
-                          contentPadding: EdgeInsets.zero,
-                          dense: true,
-                          activeColor: Theme.of(context).colorScheme.secondary,
+                        Material(
+                          type: MaterialType.transparency,
+                          child: CheckboxListTile(
+                            value: rememberEmail,
+                            onChanged: (value) => setState(
+                                    () => rememberEmail = value ?? false),
+                            title: const Text('Remember my email'),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            contentPadding: EdgeInsets.zero,
+                            dense: true,
+                            activeColor:
+                            Theme.of(context).colorScheme.secondary,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         ElevatedButton(
