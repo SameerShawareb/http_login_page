@@ -30,3 +30,16 @@ class LoginRequestModel {
     };
   }
 }
+class RegisterRequestModel {
+  String email;
+  String password;
+
+  RegisterRequestModel({required this.email, required this.password});
+
+  Map<String, dynamic> toJson() {
+    return {
+      'email': email.trim(),
+      'password': password.trim(),
+    };
+  }
+}

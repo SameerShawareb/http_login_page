@@ -37,4 +37,20 @@ class APIService {
       throw Exception('Failed to login');
     }
   }
+
+  Future<LoginResponseModel> register(RegisterRequestModel requestModel) async {
+    const url = 'https://reqres.in/api/register';
+    final response = await _dio.post(
+      url,
+      data: requestModel.toJson(),
+      options: Options(
+        validateStatus: (status) => status == 200 || status == 400,
+      ),
+    );
+    if (response.statusCode == 200 || response.statusCode == 400) {
+      return LoginResponseModel.fromJson(response.data);
+    } else {
+      throw Exception('Failed to register');
+    }
+  }
 }
