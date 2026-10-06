@@ -18,9 +18,15 @@ import 'package:dio/dio.dart';
 import '../model/login_model.dart';
 
 class APIService {
+  final Dio _dio;
+
+  APIService({Dio? dio}) : _dio = dio ?? Dio();
+
   Future<LoginResponseModel> login(LoginRequestModel requestModel) async {
-    String url = 'https://reqres.in/api/login';
-    final response = await Dio().post(url, data: requestModel.toJson(),
+    const url = 'https://reqres.in/api/login';
+    final response = await _dio.post(
+      url,
+      data: requestModel.toJson(),
       options: Options(
         validateStatus: (status) => status == 200 || status == 400,
       ),

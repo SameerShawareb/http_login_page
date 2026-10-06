@@ -1,30 +1,44 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http_login_page/pages/login_page.dart';
+import 'package:http_login_page/ProgressHUD.dart';
 
-import 'package:http_login_page/main.dart';
+Widget wrap(Widget child) => MaterialApp(home: child);
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('shows two fields and a login button', (tester) async {
+    await tester.pumpWidget(wrap(const LoginPage()));
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.widgetWithText(ElevatedButton, 'Login'), findsOneWidget);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('password toggle changes the icon', (tester) async {
+    await tester.pumpWidget(wrap(const LoginPage()));
+    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(Icons.visibility_off));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byIcon(Icons.visibility), findsOneWidget);
+  });
+
+  testWidgets('invalid input shows validation errors', (tester) async {
+    await tester.pumpWidget(wrap(const LoginPage()));
+
+    await tester.enterText(find.byType(TextFormField).first, 'not-an-email');
+    await tester.enterText(find.byType(TextFormField).last, 'ab');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
+    await tester.pump();
+
+    expect(find.text('Email Id should be valid'), findsOneWidget);
+    expect(find.text('Password should be more than 3 characters'), findsOneWidget);
+  });
+
+  testWidgets('ProgressHUD shows spinner only while loading', (tester) async {
+    await tester.pumpWidget(wrap(const ProgressHUD(inAsyncCall: true, child: SizedBox())));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pumpWidget(wrap(const ProgressHUD(inAsyncCall: false, child: SizedBox())));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 }
