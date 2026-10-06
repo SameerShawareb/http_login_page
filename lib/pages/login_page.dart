@@ -87,7 +87,6 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         const SizedBox(height: 20),
 
-                        // Email
                         TextFormField(
                           keyboardType: TextInputType.emailAddress,
                           onSaved: (input) => requestModel.email = input!,
@@ -116,7 +115,6 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         const SizedBox(height: 20),
 
-                        // Password
                         TextFormField(
                           keyboardType: TextInputType.text,
                           onSaved: (input) => requestModel.password = input!,
@@ -160,7 +158,6 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         const SizedBox(height: 20),
 
-                        // Login button
                         ElevatedButton(
                           onPressed: _login,
                           style: ElevatedButton.styleFrom(
@@ -175,7 +172,6 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         const SizedBox(height: 10),
 
-                        // Go to register page
                         TextButton(
                           onPressed: () {
                             Navigator.push(

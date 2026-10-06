@@ -18,24 +18,54 @@ Dio fakeDio(int status, Map<String, dynamic> body) {
 }
 
 void main() {
-  final request = LoginRequestModel(email: 'eve.holt@reqres.in', password: 'cityslicka');
+  final loginRequest =
+  LoginRequestModel(email: 'eve.holt@reqres.in', password: 'cityslicka');
+  final registerRequest =
+  RegisterRequestModel(email: 'eve.holt@reqres.in', password: 'pistol');
 
-  test('returns token on 200', () async {
-    final api = APIService(dio: fakeDio(200, {'token': 'abc123'}));
-    final result = await api.login(request);
-    expect(result.token, 'abc123');
-    expect(result.error, isEmpty);
+  group('login', () {
+    test('returns token on 200', () async {
+      final api = APIService(dio: fakeDio(200, {'token': 'abc123'}));
+      final result = await api.login(loginRequest);
+      expect(result.token, 'abc123');
+      expect(result.error, isEmpty);
+    });
+
+    test('returns error message on 400', () async {
+      final api = APIService(dio: fakeDio(400, {'error': 'user not found'}));
+      final result = await api.login(loginRequest);
+      expect(result.token, isEmpty);
+      expect(result.error, 'user not found');
+    });
+
+    test('throws on unexpected status', () async {
+      final api = APIService(dio: fakeDio(500, {}));
+      expect(() => api.login(loginRequest), throwsException);
+    });
   });
 
-  test('returns error message on 400', () async {
-    final api = APIService(dio: fakeDio(400, {'error': 'user not found'}));
-    final result = await api.login(request);
-    expect(result.token, isEmpty);
-    expect(result.error, 'user not found');
-  });
+  group('register', () {
+    test('returns token on 200', () async {
+      final api = APIService(dio: fakeDio(200, {'id': 4, 'token': 'abc123'}));
+      final result = await api.register(registerRequest);
+      expect(result.token, 'abc123');
+      expect(result.error, isEmpty);
+    });
 
-  test('throws on unexpected status', () async {
-    final api = APIService(dio: fakeDio(500, {}));
-    expect(() => api.login(request), throwsException);
+    test('returns error message on 400', () async {
+      final api = APIService(
+        dio: fakeDio(400, {
+          'error': 'Note: Only defined users succeed registration',
+        }),
+      );
+      final result = await api.register(registerRequest);
+      expect(result.token, isEmpty);
+      expect(result.error, 'Note: Only defined users succeed registration');
+    });
+
+    test('throws on unexpected status', () async {
+      final api = APIService(dio: fakeDio(500, {}));
+      expect(() => api.register(registerRequest), throwsException);
+    });
   });
 }
